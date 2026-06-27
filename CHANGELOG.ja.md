@@ -2,10 +2,6 @@
 
 # 変更履歴
 
-ZooSyslogger の注目すべき変更点をここに記録します。形式は
-[Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に基づき、本プロジェクトは
-[セマンティック バージョニング](https://semver.org/lang/ja/spec/v2.0.0.html) に従います。
-
 ## [1.0.0] — 2026-06-26
 
 初回リリース。
