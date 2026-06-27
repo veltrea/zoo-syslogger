@@ -1,0 +1,34 @@
+# Build output
+build/
+build-*/
+dist/
+
+# Object / intermediate files
+*.o
+*.obj
+*.res
+*.exp
+*.ilk
+*.pdb
+
+# Built plugin binaries (ship via Releases, not git)
+*.fmplugin
+*.fmx
+*.fmx64
+
+# Generated from Info.plist.in at build time
+/Info.plist
+
+# Release archives
+*.zip
+*.dmg
+
+# macOS cruft
+.DS_Store
+._*
+
+# Agent tooling session metadata (never belongs in the repo)
+.agents-relay/
+
+# Local Claude settings
+.claude/
