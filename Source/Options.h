@@ -1,5 +1,5 @@
 //
-//  Options.h — the `options` JSON argument for syslog_Send / syslog_Build.
+//  Options.h — the `options` JSON argument for zoo_syslog_Send / zoo_syslog_Build.
 //
 //  Pure logic, no FMWrapper and no sockets, so it is unit-testable without
 //  FileMaker. The parser understands the small flat-object JSON that

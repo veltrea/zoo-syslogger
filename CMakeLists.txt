@@ -1,5 +1,5 @@
 #
-# CMakeLists.txt — ZooSyslogger
+# CMakeLists.txt — Zoo-Syslogger
 #
 # Two layers (SPEC §9/§10):
 #   * Core + tests  — FileMaker-free, builds & runs anywhere (default).
@@ -24,8 +24,8 @@ endif()
 option(BUILD_PLUGIN "Build the FileMaker plug-in (links FMWrapper)" OFF)
 
 # Product identity (must match Source/Variant.h, Info.plist.in, ZooSyslogger.rc).
-set(ZOO_PRODUCT        "ZooSyslogger")
-set(ZOO_PRODUCT_LOWER  "zoosyslogger")
+set(ZOO_PRODUCT        "Zoo-Syslogger")
+set(ZOO_PRODUCT_LOWER  "zoo-syslogger")
 set(ZOO_VERSION        "1.0.0")
 set(ZOO_PLUGIN_ID      "Zsys")
 
@@ -80,7 +80,7 @@ if(BUILD_PLUGIN)
         set_target_properties(ZooSyslogger PROPERTIES
             BUNDLE TRUE
             BUNDLE_EXTENSION "fmplugin"
-            OUTPUT_NAME "ZooSyslogger"
+            OUTPUT_NAME "${ZOO_PRODUCT}"
             OSX_ARCHITECTURES "arm64;x86_64"
             MACOSX_BUNDLE_INFO_PLIST ${CMAKE_BINARY_DIR}/Info.plist)
         target_include_directories(ZooSyslogger PRIVATE Headers Source)
@@ -98,13 +98,13 @@ if(BUILD_PLUGIN)
             COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_BINARY_DIR}/PkgInfo
                     "$<TARGET_BUNDLE_CONTENT_DIR:ZooSyslogger>/PkgInfo"
             COMMENT "Writing PkgInfo")
-        message(STATUS "Plug-in: ZooSyslogger.fmplugin (universal). Ad-hoc sign with build-mac.sh / package-dist.sh.")
+        message(STATUS "Plug-in: ${ZOO_PRODUCT}.fmplugin (universal). Ad-hoc sign with build-mac.sh / package-dist.sh.")
 
     elseif(WIN32)
         enable_language(RC)
         add_library(ZooSyslogger MODULE ${PLUGIN_SOURCES} Source/ZooSyslogger.rc)
         set_target_properties(ZooSyslogger PROPERTIES
-            PREFIX "" OUTPUT_NAME "ZooSyslogger" SUFFIX ".fmx64")
+            PREFIX "" OUTPUT_NAME "${ZOO_PRODUCT}" SUFFIX ".fmx64")
         target_include_directories(ZooSyslogger PRIVATE Headers Source)
         target_link_libraries(ZooSyslogger PRIVATE
             ${CMAKE_SOURCE_DIR}/Libraries/win64/FMWrapper.lib ws2_32)
@@ -125,7 +125,7 @@ if(BUILD_PLUGIN)
         set(FMW_DIR "${CMAKE_SOURCE_DIR}/Libraries/linux/${FM_LINUX_SDK_VER}/${FM_ARCH}")
         add_library(ZooSyslogger MODULE ${PLUGIN_SOURCES})
         set_target_properties(ZooSyslogger PROPERTIES
-            PREFIX "" OUTPUT_NAME "ZooSyslogger" SUFFIX ".fmx"
+            PREFIX "" OUTPUT_NAME "${ZOO_PRODUCT}" SUFFIX ".fmx"
             INSTALL_RPATH "/opt/FileMaker/lib" BUILD_WITH_INSTALL_RPATH ON)
         target_include_directories(ZooSyslogger PRIVATE Headers Source)
         target_compile_options(ZooSyslogger PRIVATE -fexceptions -fPIC)

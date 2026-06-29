@@ -214,7 +214,7 @@ static void test_options ()
 static void test_version_string ()
 {
     std::cout << "[version]\n";
-    okStr ( ZOO_VERSION_STRING, "ZooSyslogger 1.0.0", "version string" );
+    okStr ( ZOO_VERSION_STRING, "Zoo-Syslogger 1.0.0", "version string" );
 }
 
 int main ()

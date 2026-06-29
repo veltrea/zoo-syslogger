@@ -1,6 +1,6 @@
 **Read this in other languages:** [日本語](SPEC.ja.md)
 
-# ZooSyslogger — FileMaker syslog Plug-in Specification
+# Zoo-Syslogger — FileMaker syslog Plug-in Specification
 
 A FileMaker Pro plug-in that sends [syslog](https://en.wikipedia.org/wiki/Syslog) messages
 (RFC 5424) over UDP and TCP, designed so that **Japanese (and any non-ASCII) text never gets
@@ -9,7 +9,7 @@ garbled** on the receiving syslog server.
 - **Status:** Draft / design spec (pre-implementation)
 - **Version:** 1.0.0
 - **Plug-in ID:** `Zsys` (4-char FileMaker plug-in identifier, globally unique)
-- **Function prefix:** `syslog_`
+- **Function prefix:** `zoo_syslog_`
 - **Targets:** FileMaker Pro on macOS and Windows (64-bit)
 
 ---
@@ -166,12 +166,12 @@ UTC offset is taken from the OS. Millisecond fraction is included.
 
 ## 7. Function API
 
-All functions are registered with the `syslog_` prefix. Text in/out is UTF-8.
+All functions are registered with the `zoo_syslog_` prefix. Text in/out is UTF-8.
 
-### 7.1 `syslog_Send`
+### 7.1 `zoo_syslog_Send`
 
 ```
-syslog_Send ( host ; message { ; severity ; facility ; options } )
+zoo_syslog_Send ( host ; message { ; severity ; facility ; options } )
 ```
 
 | Arg | Req | Type | Description |
@@ -200,47 +200,47 @@ syslog_Send ( host ; message { ; severity ; facility ; options } )
 
 **Returns:** the number of bytes sent on success (a positive number; for TCP this
 includes the octet-counting prefix), or **`0` on failure**. After a failure, call
-`syslog_LastError` (§7.4) for the numeric category and `syslog_LastErrorDetail`
+`zoo_syslog_LastError` (§7.4) for the numeric category and `zoo_syslog_LastErrorDetail`
 (§7.5) for a human-readable message. A plug-in *function* cannot report through
-`Get(LastError)` (see §8), so ZooSyslogger uses companion functions — the same
+`Get(LastError)` (see §8), so Zoo-Syslogger uses companion functions — the same
 approach as BaseElements' `BE_LastError`.
 
-### 7.2 `syslog_Build`
+### 7.2 `zoo_syslog_Build`
 
 ```
-syslog_Build ( message { ; severity ; facility ; options } )
+zoo_syslog_Build ( message { ; severity ; facility ; options } )
 ```
 
 Builds and **returns the exact RFC 5424 frame as text** without sending it (no `host` needed).
 For debugging and for verifying that Japanese encodes correctly. The returned text includes the
 BOM bytes when `bom` is true (visible as a leading marker), and includes the octet-counting
 prefix when `proto:"tcp"`. On a bad `severity` / `facility` / `options` it returns an empty
-string and records the reason in `syslog_LastError` / `syslog_LastErrorDetail`.
+string and records the reason in `zoo_syslog_LastError` / `zoo_syslog_LastErrorDetail`.
 
-### 7.3 `syslog_Version`
-
-```
-syslog_Version
-```
-
-Returns the plug-in version string, e.g. `ZooSyslogger 1.0.0`.
-
-### 7.4 `syslog_LastError`
+### 7.3 `zoo_syslog_Version`
 
 ```
-syslog_LastError
+zoo_syslog_Version
 ```
 
-Returns the numeric error code of the most recent `syslog_Send` / `syslog_Build`:
+Returns the plug-in version string, e.g. `Zoo-Syslogger 1.0.0`.
+
+### 7.4 `zoo_syslog_LastError`
+
+```
+zoo_syslog_LastError
+```
+
+Returns the numeric error code of the most recent `zoo_syslog_Send` / `zoo_syslog_Build`:
 `0` on success, `1`–`8` on failure (see §8).
 
-### 7.5 `syslog_LastErrorDetail`
+### 7.5 `zoo_syslog_LastErrorDetail`
 
 ```
-syslog_LastErrorDetail
+zoo_syslog_LastErrorDetail
 ```
 
-Returns the human-readable detail of the most recent `syslog_Send` / `syslog_Build`,
+Returns the human-readable detail of the most recent `zoo_syslog_Send` / `zoo_syslog_Build`,
 beginning with the numeric category, e.g. `2 host resolution failed: ...`. Empty when
 the last call succeeded.
 
@@ -250,17 +250,17 @@ A plug-in **external function cannot report errors through `Get(LastError)` /
 `Get(LastExternalErrorDetail)`** — that channel works only for plug-in *script
 steps*, not for functions called in a calculation. (Returning the SDK's
 `kPluginErrResult` merely makes the calculation evaluate to `?`; `Get(LastError)`
-stays `0`. Verified on FileMaker Pro 19.6.) ZooSyslogger therefore follows the
+stays `0`. Verified on FileMaker Pro 19.6.) Zoo-Syslogger therefore follows the
 **BaseElements convention** ([`BE_LastError`](https://docs.baseelementsplugin.com/article/493-begetlasterror)):
 status is returned as values and read back through companion functions.
 
-- `syslog_Send` returns the bytes sent on success, or **`0`** on failure.
-- `syslog_Build` returns the frame text on success, or an **empty string** on failure.
-- `syslog_LastError` (§7.4) returns the numeric category (`0` = success, `1`–`8` = error).
-- `syslog_LastErrorDetail` (§7.5) returns a detail string that **begins with the
+- `zoo_syslog_Send` returns the bytes sent on success, or **`0`** on failure.
+- `zoo_syslog_Build` returns the frame text on success, or an **empty string** on failure.
+- `zoo_syslog_LastError` (§7.4) returns the numeric category (`0` = success, `1`–`8` = error).
+- `zoo_syslog_LastErrorDetail` (§7.5) returns a detail string that **begins with the
   category**, e.g. `2 host resolution failed: <reason>` (empty on success).
 
-The last-error state reflects the most recent `syslog_Send` / `syslog_Build` call.
+The last-error state reflects the most recent `zoo_syslog_Send` / `zoo_syslog_Build` call.
 
 | Code | Meaning |
 |---|---|
@@ -289,7 +289,7 @@ Source/
                       No FMWrapper, no sockets. Fully unit-testable.
   SyslogSender.*      UDP/TCP send. POSIX sockets (macOS) / Winsock2 (Windows). No FMWrapper.
   Options.*           Minimal JSON option parser (no external dependency).
-  ZooSyslogger.cpp    FileMaker glue: entry point, function registration, arg extraction,
+  Zoo-Syslogger.cpp    FileMaker glue: entry point, function registration, arg extraction,
                       result formatting. Thin — delegates to the layers above.
 tests/
   test_syslogmessage.cpp   Frame assembly, PRI, BOM, ASCII normalization, framing.
@@ -309,38 +309,38 @@ mutex-guarded so a future FileMaker Server build (concurrent per-session calls) 
 - **macOS:** `.fmplugin` bundle, `arm64;x86_64`. Ad-hoc deep sign **after** all binaries are in:
 
   ```bash
-  codesign --sign - --deep --force --timestamp=none "ZooSyslogger.fmplugin"
-  codesign --verify --verbose "ZooSyslogger.fmplugin"
+  codesign --sign - --deep --force --timestamp=none "Zoo-Syslogger.fmplugin"
+  codesign --verify --verbose "Zoo-Syslogger.fmplugin"
   ```
 
 - **Windows:** `.fmx64`, compiled with `/utf-8` and static CRT (`/MT`).
 - **Distribution:** ad-hoc-signed bundle on GitHub Releases. A macOS unified bundle may embed the
   Windows `.fmx64` under `Contents/Resources/Windows/`.
 - **Install (macOS):** `~/Library/Application Support/FileMaker/Extensions/`. Clear quarantine
-  with `xattr -dr com.apple.quarantine "ZooSyslogger.fmplugin"`.
+  with `xattr -dr com.apple.quarantine "Zoo-Syslogger.fmplugin"`.
 
 ## 11. FileMaker usage examples
 
 Simplest send (UDP, local0.info, BOM-prefixed UTF-8):
 
 ```
-syslog_Send ( "192.168.1.10" ; "ログイン成功: ユーザー" )
+zoo_syslog_Send ( "192.168.1.10" ; "ログイン成功: ユーザー" )
 ```
 
 Send and check for an error (companion-function convention):
 
 ```
-Set Variable [ $bytes ; Value: syslog_Send ( "logs.example.com" ; "テスト" ) ]
+Set Variable [ $bytes ; Value: zoo_syslog_Send ( "logs.example.com" ; "テスト" ) ]
 If [ $bytes = 0 ]
-    # syslog_LastErrorDetail e.g. "2 host resolution failed: ..."
-    Show Custom Dialog [ "syslog failed" ; syslog_LastErrorDetail ]
+    # zoo_syslog_LastErrorDetail e.g. "2 host resolution failed: ..."
+    Show Custom Dialog [ "syslog failed" ; zoo_syslog_LastErrorDetail ]
 End If
 ```
 
 Error severity over TCP:
 
 ```
-syslog_Send (
+zoo_syslog_Send (
   "logs.example.com" ;
   "注文処理に失敗しました（注文番号 12345）" ;
   "err" ; "local3" ;
@@ -355,7 +355,7 @@ syslog_Send (
 Inspect the exact frame before sending (encoding check):
 
 ```
-syslog_Build ( "テスト 日本語 メッセージ" ; "info" ; "local0" )
+zoo_syslog_Build ( "テスト 日本語 メッセージ" ; "info" ; "local0" )
 ```
 
 ## 12. References
@@ -364,5 +364,5 @@ syslog_Build ( "テスト 日本語 メッセージ" ; "info" ; "local0" )
 - [RFC 5426 — Transmission of Syslog Messages over UDP](https://datatracker.ietf.org/doc/html/rfc5426)
 - [RFC 6587 — Transmission of Syslog Messages over TCP](https://datatracker.ietf.org/doc/html/rfc6587)
 - [rsyslog — Adding the BOM to a message](https://www.rsyslog.com/adding-the-bom-to-a-message/)
-- [syslog-ng — syslog source options (validate-utf8)](https://syslog-ng.github.io/admin-guide/060_Sources/170_Syslog/000_syslog_source_options.html)
+- [syslog-ng — syslog source options (validate-utf8)](https://syslog-ng.github.io/admin-guide/060_Sources/170_Syslog/000_zoo_syslog_source_options.html)
 - FileMaker Plug-in SDK 26.0.1 (`PlugInSDK/`), `FMWrapper/FMXText.h` (`kEncoding_UTF8`)

@@ -20,12 +20,12 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName",      "veltrea"
-            VALUE "FileDescription",  "ZooSyslogger - RFC 5424 syslog plug-in (UTF-8/BOM, UDP/TCP)"
+            VALUE "FileDescription",  "Zoo-Syslogger - RFC 5424 syslog plug-in (UTF-8/BOM, UDP/TCP)"
             VALUE "FileVersion",      "1.0.0.0"
-            VALUE "InternalName",     "ZooSyslogger"
+            VALUE "InternalName",     "Zoo-Syslogger"
             VALUE "LegalCopyright",   "Copyright (C) 2026 veltrea"
-            VALUE "OriginalFilename", "ZooSyslogger.fmx64"
-            VALUE "ProductName",      "ZooSyslogger"
+            VALUE "OriginalFilename", "Zoo-Syslogger.fmx64"
+            VALUE "ProductName",      "Zoo-Syslogger"
             VALUE "ProductVersion",   "1.0.0.0"
         END
     END
@@ -38,11 +38,11 @@ END
 STRINGTABLE
 BEGIN
   1   "Zsys1nnYnnn"
-  100 "syslog_Send ( host ; message ; severity ; facility ; options )"
-  110 "syslog_Build ( message ; severity ; facility ; options )"
-  120 "syslog_Version"
-  130 "syslog_LastError"
-  140 "syslog_LastErrorDetail"
-  128 "ZooSyslogger"
+  100 "zoo_syslog_Send ( host ; message ; severity ; facility ; options )"
+  110 "zoo_syslog_Build ( message ; severity ; facility ; options )"
+  120 "zoo_syslog_Version"
+  130 "zoo_syslog_LastError"
+  140 "zoo_syslog_LastErrorDetail"
+  128 "Zoo-Syslogger"
   129 "RFC 5424 syslog plug-in (UTF-8/BOM, UDP/TCP)"
 END

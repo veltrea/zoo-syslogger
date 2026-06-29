@@ -1,6 +1,6 @@
 **他の言語で読む:** [English](SPEC.md)
 
-# ZooSyslogger — FileMaker syslog プラグイン仕様
+# Zoo-Syslogger — FileMaker syslog プラグイン仕様
 
 [syslog](https://en.wikipedia.org/wiki/Syslog) メッセージ（RFC 5424）を UDP / TCP で送信する
 FileMaker Pro プラグイン。受信側の syslog サーバーで **日本語（および非 ASCII 文字）が決して
@@ -9,7 +9,7 @@ FileMaker Pro プラグイン。受信側の syslog サーバーで **日本語�
 - **状態:** ドラフト / 設計仕様（実装前）
 - **バージョン:** 1.0.0
 - **プラグイン ID:** `Zsys`（FileMaker プラグインの 4 文字識別子。全プラグインで一意）
-- **関数プレフィックス:** `syslog_`
+- **関数プレフィックス:** `zoo_syslog_`
 - **対象:** macOS / Windows（64bit）の FileMaker Pro
 
 ---
@@ -165,12 +165,12 @@ UTC オフセットは OS から取得する。ミリ秒の小数部を含める
 
 ## 7. 関数 API
 
-すべての関数は `syslog_` プレフィックスで登録する。入出力テキストは UTF-8。
+すべての関数は `zoo_syslog_` プレフィックスで登録する。入出力テキストは UTF-8。
 
-### 7.1 `syslog_Send`
+### 7.1 `zoo_syslog_Send`
 
 ```
-syslog_Send ( host ; message { ; severity ; facility ; options } )
+zoo_syslog_Send ( host ; message { ; severity ; facility ; options } )
 ```
 
 | 引数 | 必須 | 型 | 説明 |
@@ -198,45 +198,45 @@ syslog_Send ( host ; message { ; severity ; facility ; options } )
 ```
 
 **戻り値:** 成功時は送信したバイト数（正の数。TCP の場合はオクテットカウントの接頭辞を含む）、
-失敗時は **`0`**。失敗後は `syslog_LastError`（§7.4）で数値カテゴリを、`syslog_LastErrorDetail`
+失敗時は **`0`**。失敗後は `zoo_syslog_LastError`（§7.4）で数値カテゴリを、`zoo_syslog_LastErrorDetail`
 （§7.5）で人間可読のメッセージを取得する。プラグインの*関数*は `Get(LastError)` 経由で報告できない
-（§8 参照）ため、ZooSyslogger は BaseElements の `BE_LastError` と同じくコンパニオン関数を使う。
+（§8 参照）ため、Zoo-Syslogger は BaseElements の `BE_LastError` と同じくコンパニオン関数を使う。
 
-### 7.2 `syslog_Build`
+### 7.2 `zoo_syslog_Build`
 
 ```
-syslog_Build ( message { ; severity ; facility ; options } )
+zoo_syslog_Build ( message { ; severity ; facility ; options } )
 ```
 
 送信せずに **RFC 5424 フレームをテキストとしてそのまま返す**（`host` 不要）。
 デバッグと、日本語が正しくエンコードされるかの確認用。返るテキストは `bom` が true のとき
 BOM バイトを含み（先頭のマーカーとして見える）、`proto:"tcp"` のときオクテットカウントの接頭辞を
 含む。`severity` / `facility` / `options` が不正な場合は空文字を返し、理由を
-`syslog_LastError` / `syslog_LastErrorDetail` に記録する。
+`zoo_syslog_LastError` / `zoo_syslog_LastErrorDetail` に記録する。
 
-### 7.3 `syslog_Version`
-
-```
-syslog_Version
-```
-
-プラグインのバージョン文字列を返す。例: `ZooSyslogger 1.0.0`。
-
-### 7.4 `syslog_LastError`
+### 7.3 `zoo_syslog_Version`
 
 ```
-syslog_LastError
+zoo_syslog_Version
 ```
 
-直近の `syslog_Send` / `syslog_Build` の数値エラーコードを返す。成功は `0`、失敗は `1`〜`8`（§8 参照）。
+プラグインのバージョン文字列を返す。例: `Zoo-Syslogger 1.0.0`。
 
-### 7.5 `syslog_LastErrorDetail`
+### 7.4 `zoo_syslog_LastError`
 
 ```
-syslog_LastErrorDetail
+zoo_syslog_LastError
 ```
 
-直近の `syslog_Send` / `syslog_Build` のエラー詳細文字列を返す。数値カテゴリで始まる
+直近の `zoo_syslog_Send` / `zoo_syslog_Build` の数値エラーコードを返す。成功は `0`、失敗は `1`〜`8`（§8 参照）。
+
+### 7.5 `zoo_syslog_LastErrorDetail`
+
+```
+zoo_syslog_LastErrorDetail
+```
+
+直近の `zoo_syslog_Send` / `zoo_syslog_Build` のエラー詳細文字列を返す。数値カテゴリで始まる
 （例: `2 host resolution failed: ...`）。直近が成功なら空。
 
 ## 8. エラー
@@ -244,17 +244,17 @@ syslog_LastErrorDetail
 プラグインの**外部関数は `Get(LastError)` / `Get(LastExternalErrorDetail)` 経由でエラーを報告できない**
 — このチャネルはプラグインの*スクリプトステップ*専用で、計算式で呼ぶ関数には効かない。（SDK の
 `kPluginErrResult` を返しても計算結果が `?` になるだけで `Get(LastError)` は `0` のまま。FileMaker Pro 19.6
-で実機検証済み。）そこで ZooSyslogger は **BaseElements の慣習**
+で実機検証済み。）そこで Zoo-Syslogger は **BaseElements の慣習**
 （[`BE_LastError`](https://docs.baseelementsplugin.com/article/493-begetlasterror)）に倣い、
 状態を戻り値で返し、コンパニオン関数で読み戻す。
 
-- `syslog_Send` は成功時に送信バイト数、失敗時に **`0`** を返す。
-- `syslog_Build` は成功時にフレーム文字列、失敗時に **空文字** を返す。
-- `syslog_LastError`（§7.4）は数値カテゴリ（`0` = 成功、`1`〜`8` = エラー）を返す。
-- `syslog_LastErrorDetail`（§7.5）は **カテゴリで始まる** 詳細文字列
+- `zoo_syslog_Send` は成功時に送信バイト数、失敗時に **`0`** を返す。
+- `zoo_syslog_Build` は成功時にフレーム文字列、失敗時に **空文字** を返す。
+- `zoo_syslog_LastError`（§7.4）は数値カテゴリ（`0` = 成功、`1`〜`8` = エラー）を返す。
+- `zoo_syslog_LastErrorDetail`（§7.5）は **カテゴリで始まる** 詳細文字列
   （例: `2 host resolution failed: <理由>`、成功時は空）を返す。
 
-last-error の状態は直近の `syslog_Send` / `syslog_Build` の呼び出しを反映する。
+last-error の状態は直近の `zoo_syslog_Send` / `zoo_syslog_Build` の呼び出しを反映する。
 
 | コード | 意味 |
 |---|---|
@@ -283,7 +283,7 @@ Source/
                       FMWrapper もソケットも使わない。完全に単体テスト可能。
   SyslogSender.*      UDP/TCP 送信。POSIX ソケット（macOS）/ Winsock2（Windows）。FMWrapper 不使用。
   Options.*           最小の JSON オプションパーサ（外部依存なし）。
-  ZooSyslogger.cpp    FileMaker グルー: エントリポイント、関数登録、引数取り出し、結果整形。
+  Zoo-Syslogger.cpp    FileMaker グルー: エントリポイント、関数登録、引数取り出し、結果整形。
                       薄く、上位レイヤーへ委譲する。
 tests/
   test_syslogmessage.cpp   フレーム組み立て、PRI、BOM、ASCII 正規化、フレーミング。
@@ -303,38 +303,38 @@ Winsock の `WSAStartup` / `WSACleanup`）、Idle / Session コールバック�
 - **macOS:** `.fmplugin` バンドル、`arm64;x86_64`。全バイナリ同梱後に ad-hoc deep 署名:
 
   ```bash
-  codesign --sign - --deep --force --timestamp=none "ZooSyslogger.fmplugin"
-  codesign --verify --verbose "ZooSyslogger.fmplugin"
+  codesign --sign - --deep --force --timestamp=none "Zoo-Syslogger.fmplugin"
+  codesign --verify --verbose "Zoo-Syslogger.fmplugin"
   ```
 
 - **Windows:** `.fmx64`、`/utf-8` と静的 CRT（`/MT`）でコンパイル。
 - **配布:** ad-hoc 署名済みバンドルを GitHub Releases へ。macOS の統合バンドルは
   `Contents/Resources/Windows/` に Windows の `.fmx64` を同梱してもよい。
 - **インストール（macOS）:** `~/Library/Application Support/FileMaker/Extensions/`。quarantine は
-  `xattr -dr com.apple.quarantine "ZooSyslogger.fmplugin"` で解除する。
+  `xattr -dr com.apple.quarantine "Zoo-Syslogger.fmplugin"` で解除する。
 
 ## 11. FileMaker 利用例
 
 最もシンプルな送信（UDP、local0.info、BOM 付き UTF-8）:
 
 ```
-syslog_Send ( "192.168.1.10" ; "ログイン成功: ユーザー" )
+zoo_syslog_Send ( "192.168.1.10" ; "ログイン成功: ユーザー" )
 ```
 
 送信してエラーを確認する（コンパニオン関数の慣習）:
 
 ```
-Set Variable [ $bytes ; Value: syslog_Send ( "logs.example.com" ; "テスト" ) ]
+Set Variable [ $bytes ; Value: zoo_syslog_Send ( "logs.example.com" ; "テスト" ) ]
 If [ $bytes = 0 ]
-    # syslog_LastErrorDetail e.g. "2 host resolution failed: ..."
-    Show Custom Dialog [ "syslog failed" ; syslog_LastErrorDetail ]
+    # zoo_syslog_LastErrorDetail e.g. "2 host resolution failed: ..."
+    Show Custom Dialog [ "syslog failed" ; zoo_syslog_LastErrorDetail ]
 End If
 ```
 
 TCP で error severity:
 
 ```
-syslog_Send (
+zoo_syslog_Send (
   "logs.example.com" ;
   "注文処理に失敗しました（注文番号 12345）" ;
   "err" ; "local3" ;
@@ -349,7 +349,7 @@ syslog_Send (
 送信前に正確なフレームを確認する（エンコード確認）:
 
 ```
-syslog_Build ( "テスト 日本語 メッセージ" ; "info" ; "local0" )
+zoo_syslog_Build ( "テスト 日本語 メッセージ" ; "info" ; "local0" )
 ```
 
 ## 12. 参考資料
@@ -358,5 +358,5 @@ syslog_Build ( "テスト 日本語 メッセージ" ; "info" ; "local0" )
 - [RFC 5426 — Transmission of Syslog Messages over UDP](https://datatracker.ietf.org/doc/html/rfc5426)
 - [RFC 6587 — Transmission of Syslog Messages over TCP](https://datatracker.ietf.org/doc/html/rfc6587)
 - [rsyslog — Adding the BOM to a message](https://www.rsyslog.com/adding-the-bom-to-a-message/)
-- [syslog-ng — syslog source options (validate-utf8)](https://syslog-ng.github.io/admin-guide/060_Sources/170_Syslog/000_syslog_source_options.html)
+- [syslog-ng — syslog source options (validate-utf8)](https://syslog-ng.github.io/admin-guide/060_Sources/170_Syslog/000_zoo_syslog_source_options.html)
 - FileMaker Plug-in SDK 26.0.1（`PlugInSDK/`）、`FMWrapper/FMXText.h`（`kEncoding_UTF8`）

@@ -1,7 +1,7 @@
 @echo off
-REM build-windows.bat - build ZooSyslogger.fmx64 (64-bit, FileMaker 19+) via CMake + MSVC.
+REM build-windows.bat - build Zoo-Syslogger.fmx64 (64-bit, FileMaker 19+) via CMake + MSVC.
 REM
-REM   build-windows.bat            -> build\ZooSyslogger.fmx64 (Release, static CRT /MT, /utf-8)
+REM   build-windows.bat            -> build\Zoo-Syslogger.fmx64 (Release, static CRT /MT, /utf-8)
 REM
 REM This file is ASCII-only with CRLF endings on purpose: cmd.exe requires CRLF and
 REM mis-parses non-ASCII (CP932) bytes in batch files. Keep it ASCII.
@@ -22,8 +22,8 @@ cmake --build "%BUILD%" --config Release --target ZooSyslogger
 if errorlevel 1 exit /b 1
 
 REM CMake places multi-config output under build-win\Release\
-set "OUT=%BUILD%\Release\ZooSyslogger.fmx64"
-if not exist "%OUT%" set "OUT=%BUILD%\ZooSyslogger.fmx64"
+set "OUT=%BUILD%\Release\Zoo-Syslogger.fmx64"
+if not exist "%OUT%" set "OUT=%BUILD%\Zoo-Syslogger.fmx64"
 
 echo.
 echo === Exported entry point ===

@@ -4,12 +4,12 @@
 #   ad-hoc deep-sign the macOS bundle, and produce DMG/ZIP archives.
 #
 #   Expected inputs (collect the outputs of build-*.sh into dist/):
-#     dist/macos-universal/ZooSyslogger.fmplugin   (universal, signed here)
-#     dist/windows-x64/ZooSyslogger.fmx64          (64-bit, FM19+)
+#     dist/macos-universal/Zoo-Syslogger.fmplugin   (universal, signed here)
+#     dist/windows-x64/Zoo-Syslogger.fmx64          (64-bit, FM19+)
 #   Optional:
-#     dist/linux-x64/ZooSyslogger.fmx              (FileMaker Server on Linux)
+#     dist/linux-x64/Zoo-Syslogger.fmx              (FileMaker Server on Linux)
 #
-#   Output: dist/release/ZooSyslogger-<VER>/ and dist/release/*.zip / *.dmg
+#   Output: dist/release/Zoo-Syslogger-<VER>/ and dist/release/*.zip / *.dmg
 #
 set -euo pipefail
 
@@ -19,7 +19,7 @@ cd "$HERE"
 VER="$(grep -E '^#define[[:space:]]+ZOO_VERSION[[:space:]]+"' Source/Variant.h \
         | sed -E 's/.*"([^"]+)".*/\1/' | head -1)"
 VER="${VER:-1.0.0}"
-NAME="ZooSyslogger"
+NAME="Zoo-Syslogger"
 REL="dist/release/$NAME-$VER"
 ARCH_DIR="dist/release"
 

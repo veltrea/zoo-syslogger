@@ -1,6 +1,6 @@
 **他の言語で読む:** [English](README.md)
 
-# ZooSyslogger
+# Zoo-Syslogger
 
 [syslog](https://en.wikipedia.org/wiki/Syslog) メッセージ（**RFC 5424**）を UDP / TCP で
 送信する FileMaker Pro プラグイン。受信側の syslog サーバーで **日本語（および非 ASCII の
@@ -8,15 +8,15 @@
 
 - **バージョン:** 1.0.0
 - **対応環境:** FileMaker Pro 19 以降 — macOS（Universal: Apple Silicon + Intel）と Windows（64-bit）
-- **ライセンス:** [MIT](LICENSE)
-- **関数プレフィックス:** `syslog_` ・ **プラグイン ID:** `Zsys`
+- **ライセンス:** [BSD 3-Clause](LICENSE)
+- **関数プレフィックス:** `zoo_syslog_` ・ **プラグイン ID:** `Zsys`
 
 ---
 
 ## なぜ作ったか
 
 日本語を syslog サーバーに記録すると、たいてい *文字化け（mojibake）* が起きます。レガシーな
-BSD syslog 形式（RFC 3164）には文字エンコーディングの規定がないためです。ZooSyslogger は
+BSD syslog 形式（RFC 3164）には文字エンコーディングの規定がないためです。Zoo-Syslogger は
 **RFC 5424 のみ** を話し、メッセージ本文を **先頭に BOM を付けた UTF-8** として送出します。
 rsyslog・syslog-ng・SIEM などの受信側は、この BOM でエンコーディングを確実に判定できます。
 テキストは FileMaker からソケットへ UTF-8 のまま直接渡る（コンソール・ファイル・シェルを
@@ -35,14 +35,14 @@ rsyslog・syslog-ng・SIEM などの受信側は、この BOM でエンコーデ
 
 | 関数 | 戻り値 |
 |---|---|
-| `syslog_Send ( host ; message {; severity ; facility ; options} )` | 成功=送信バイト数、失敗=**`0`** |
-| `syslog_Build ( message {; severity ; facility ; options} )` | RFC 5424 フレーム文字列（エラー時=空） |
-| `syslog_Version` | 例: `ZooSyslogger 1.0.0` |
-| `syslog_LastError` | 直近呼び出しの数値コード（`0`=成功 / `1`〜`8`=エラー） |
-| `syslog_LastErrorDetail` | 詳細文字列、例: `2 host resolution failed: ...` |
+| `zoo_syslog_Send ( host ; message {; severity ; facility ; options} )` | 成功=送信バイト数、失敗=**`0`** |
+| `zoo_syslog_Build ( message {; severity ; facility ; options} )` | RFC 5424 フレーム文字列（エラー時=空） |
+| `zoo_syslog_Version` | 例: `Zoo-Syslogger 1.0.0` |
+| `zoo_syslog_LastError` | 直近呼び出しの数値コード（`0`=成功 / `1`〜`8`=エラー） |
+| `zoo_syslog_LastErrorDetail` | 詳細文字列、例: `2 host resolution failed: ...` |
 
 > プラグインの **関数** は `Get(LastError)` でエラーを返せません（あの仕組みはプラグインの
-> *スクリプトステップ* 専用です）。ZooSyslogger は BaseElements の `BE_LastError` 方式に
+> *スクリプトステップ* 専用です）。Zoo-Syslogger は BaseElements の `BE_LastError` 方式に
 > ならい、状態を戻り値で返し、上記のコンパニオン関数で読み戻します。
 
 **`options` の JSON キー**（すべて任意）: `port`（514）, `proto`（`"udp"`|`"tcp"`）,
@@ -54,22 +54,22 @@ rsyslog・syslog-ng・SIEM などの受信側は、この BOM でエンコーデ
 最小の送信 — UDP、`local0.info`、BOM 付き UTF-8:
 
 ```
-syslog_Send ( "192.168.1.10" ; "ログイン成功: ユーザー" )
+zoo_syslog_Send ( "192.168.1.10" ; "ログイン成功: ユーザー" )
 ```
 
 送信してエラーを確認する:
 
 ```
-Set Variable [ $bytes ; Value: syslog_Send ( "logs.example.com" ; "テスト" ) ]
+Set Variable [ $bytes ; Value: zoo_syslog_Send ( "logs.example.com" ; "テスト" ) ]
 If [ $bytes = 0 ]
-    Show Custom Dialog [ "syslog failed" ; syslog_LastErrorDetail ]
+    Show Custom Dialog [ "syslog failed" ; zoo_syslog_LastErrorDetail ]
 End If
 ```
 
 TCP で error 重要度・アプリ名を指定して送信する:
 
 ```
-syslog_Send (
+zoo_syslog_Send (
   "logs.example.com" ;
   "注文処理に失敗しました（注文番号 12345）" ;
   "err" ; "local3" ;
@@ -84,17 +84,17 @@ syslog_Send (
 送信前に実際のフレームを確認する（エンコーディング確認・`host` 不要）:
 
 ```
-syslog_Build ( "テスト 日本語 メッセージ" ; "info" ; "local0" )
+zoo_syslog_Build ( "テスト 日本語 メッセージ" ; "info" ; "local0" )
 ```
 
 ## インストール
 
 macOS / Windows の手順は **[INSTALL.ja.md](INSTALL.ja.md)** を参照してください。要点:
 
-- **macOS:** `ZooSyslogger.fmplugin` を
+- **macOS:** `Zoo-Syslogger.fmplugin` を
   `~/Library/Application Support/FileMaker/Extensions/` にコピーし、
   `xattr -dr com.apple.quarantine` で quarantine を解除してから FileMaker Pro を再起動。
-- **Windows:** `ZooSyslogger.fmx64` を FileMaker Pro の `Extensions\` フォルダーにコピーし、
+- **Windows:** `Zoo-Syslogger.fmx64` を FileMaker Pro の `Extensions\` フォルダーにコピーし、
   初回ロード時の「開発元が不明」ダイアログで許可する。
 
 ## ドキュメント
@@ -112,5 +112,6 @@ Mark Banks 氏の **[SimplePlugin](http://banks.id.au/filemaker/plugins/simplepl
 
 ## ライセンス
 
-ZooSyslogger は [MIT](LICENSE) © 2026 veltrea です。Mark Banks 氏の SimplePlugin を
-BSD 3-Clause License のもとで含んでいます — [LICENSE](LICENSE) を参照してください。
+Zoo-Syslogger は [BSD 3-Clause License](LICENSE) © 2026 veltrea です。Mark Banks 氏の
+SimplePlugin を基にしており、これも BSD 3-Clause License のもとで含んでいます —
+[LICENSE](LICENSE) を参照してください。

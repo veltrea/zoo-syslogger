@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# build-linux.sh — build ZooSyslogger.fmx (FileMaker Server on Linux) via CMake.
+# build-linux.sh — build Zoo-Syslogger.fmx (FileMaker Server on Linux) via CMake.
 #
 #   ./build-linux.sh                 build for the host arch, SDK U22
 #   FM_LINUX_SDK_VER=U24 ./build-linux.sh   use the Ubuntu24/clang16 libFMWrapper.so
@@ -22,7 +22,7 @@ cmake -B "$BUILD" -DBUILD_PLUGIN=ON -DFM_LINUX_SDK_VER="$SDK_VER" \
 echo "==> build"
 cmake --build "$BUILD" --target ZooSyslogger >/dev/null
 
-OUT="$BUILD/ZooSyslogger.fmx"
+OUT="$BUILD/Zoo-Syslogger.fmx"
 echo "==> built: $OUT"
 file "$OUT"
 if   command -v readelf >/dev/null; then readelf --dyn-syms "$OUT" | grep FMExternCallProc || echo "WARN: entry point not found";

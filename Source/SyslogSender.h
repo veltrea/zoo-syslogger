@@ -14,7 +14,7 @@
 
 namespace zsys {
 
-// Maps 1:1 onto the SPEC §8 error codes returned by syslog_Send.
+// Maps 1:1 onto the SPEC §8 error codes returned by zoo_syslog_Send.
 enum class SendError {
     None          = 0,
     Resolve       = 2,   // getaddrinfo failed

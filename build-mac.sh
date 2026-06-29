@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# build-mac.sh — build ZooSyslogger.fmplugin (macOS, universal) via CMake and
+# build-mac.sh — build Zoo-Syslogger.fmplugin (macOS, universal) via CMake and
 #                ad-hoc deep-sign it.
 #
 #   ./build-mac.sh            build + sign
@@ -13,7 +13,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SDK="${SDK:-$HERE/../PlugInSDK}"
 BUILD="$HERE/build-mac"
-PLUGIN_NAME="ZooSyslogger"
+PLUGIN_NAME="Zoo-Syslogger"
 APP="$BUILD/$PLUGIN_NAME.fmplugin"
 
 [[ -d "$SDK/Libraries/Mac/FMWrapper.framework" ]] || {

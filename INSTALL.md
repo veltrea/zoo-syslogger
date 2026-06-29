@@ -1,8 +1,8 @@
 **Read this in other languages:** [日本語](INSTALL.ja.md)
 
-# Installing ZooSyslogger
+# Installing Zoo-Syslogger
 
-ZooSyslogger is a FileMaker Pro plug-in. Installing it means putting one file in
+Zoo-Syslogger is a FileMaker Pro plug-in. Installing it means putting one file in
 FileMaker's `Extensions` folder and restarting FileMaker Pro. Requires **FileMaker
 Pro 19 or later** (macOS or Windows, 64-bit).
 
@@ -14,7 +14,7 @@ internet" / "unknown developer" guard once. The steps below show how.
 
 ## macOS
 
-The file is `ZooSyslogger.fmplugin` (inside `ZooSyslogger-1.0.0-macOS.zip` or the
+The file is `Zoo-Syslogger.fmplugin` (inside `Zoo-Syslogger-1.0.0-macOS.zip` or the
 `.dmg`). It is a Universal binary (Apple Silicon + Intel).
 
 1. **Quit FileMaker Pro** if it is running.
@@ -26,12 +26,12 @@ The file is `ZooSyslogger.fmplugin` (inside `ZooSyslogger-1.0.0-macOS.zip` or th
    ```
 
    In Finder: **Go → Go to Folder…** (`⇧⌘G`), paste the path above, and drop
-   `ZooSyslogger.fmplugin` there. Create the `Extensions` folder if it does not exist.
+   `Zoo-Syslogger.fmplugin` there. Create the `Extensions` folder if it does not exist.
 
 3. **Clear the quarantine flag** (macOS sets this on anything downloaded). In Terminal:
 
    ```bash
-   xattr -dr com.apple.quarantine "~/Library/Application Support/FileMaker/Extensions/ZooSyslogger.fmplugin"
+   xattr -dr com.apple.quarantine "~/Library/Application Support/FileMaker/Extensions/Zoo-Syslogger.fmplugin"
    ```
 
    Alternatively, right-click the `.fmplugin` in Finder → **Open** once and confirm
@@ -42,13 +42,13 @@ The file is `ZooSyslogger.fmplugin` (inside `ZooSyslogger-1.0.0-macOS.zip` or th
 5. **Verify:** open the Data Viewer (or any calculation) and evaluate:
 
    ```
-   syslog_Version
+   zoo_syslog_Version
    ```
 
-   It should return `ZooSyslogger 1.0.0`. The five `syslog_*` functions now appear
-   under **External Functions** as "ZooSyslogger".
+   It should return `Zoo-Syslogger 1.0.0`. The five `zoo_syslog_*` functions now appear
+   under **External Functions** as "Zoo-Syslogger".
 
-> If `syslog_Version` is undefined, the plug-in did not load. Re-check the folder
+> If `zoo_syslog_Version` is undefined, the plug-in did not load. Re-check the folder
 > path and that quarantine was cleared, then fully quit and relaunch FileMaker Pro.
 > You can also confirm it is enabled in **FileMaker Pro → Settings → Plug-Ins**.
 
@@ -56,7 +56,7 @@ The file is `ZooSyslogger.fmplugin` (inside `ZooSyslogger-1.0.0-macOS.zip` or th
 
 ## Windows
 
-The file is `ZooSyslogger.fmx64` (inside `ZooSyslogger-1.0.0-Windows-x64.zip`).
+The file is `Zoo-Syslogger.fmx64` (inside `Zoo-Syslogger-1.0.0-Windows-x64.zip`).
 It is a 64-bit plug-in for FileMaker Pro 19+.
 
 1. **Quit FileMaker Pro** if it is running.
@@ -76,19 +76,19 @@ It is a 64-bit plug-in for FileMaker Pro 19+.
 4. **Verify:** open the Data Viewer (or any calculation) and evaluate:
 
    ```
-   syslog_Version
+   zoo_syslog_Version
    ```
 
-   It should return `ZooSyslogger 1.0.0`.
+   It should return `Zoo-Syslogger 1.0.0`.
 
 > **FileMaker Server / WebDirect / Data API are not targeted in v1.0.0** — Server
-> rejects unsigned plug-ins. ZooSyslogger 1.0.0 is for **FileMaker Pro (desktop)** only.
+> rejects unsigned plug-ins. Zoo-Syslogger 1.0.0 is for **FileMaker Pro (desktop)** only.
 
 ---
 
 ## Uninstall
 
-Quit FileMaker Pro, delete `ZooSyslogger.fmplugin` (macOS) or `ZooSyslogger.fmx64`
+Quit FileMaker Pro, delete `Zoo-Syslogger.fmplugin` (macOS) or `Zoo-Syslogger.fmx64`
 (Windows) from the `Extensions` folder, and relaunch.
 
 ## Send a test message
@@ -97,8 +97,8 @@ With a syslog receiver listening (e.g. `nc -u -l 514` for a quick UDP test, or
 rsyslog/syslog-ng), evaluate in the Data Viewer:
 
 ```
-syslog_Send ( "127.0.0.1" ; "ZooSyslogger テスト メッセージ" )
+zoo_syslog_Send ( "127.0.0.1" ; "Zoo-Syslogger テスト メッセージ" )
 ```
 
 A non-zero return value is the number of bytes sent. `0` means failure — call
-`syslog_LastErrorDetail` for the reason. See [SPEC.md](SPEC.md) §8 for error codes.
+`zoo_syslog_LastErrorDetail` for the reason. See [SPEC.md](SPEC.md) §8 for error codes.

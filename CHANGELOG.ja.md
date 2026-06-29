@@ -8,13 +8,13 @@
 
 ### 追加
 
-- **`syslog_Send ( host ; message {; severity ; facility ; options} )`** — RFC 5424 の
+- **`zoo_syslog_Send ( host ; message {; severity ; facility ; options} )`** — RFC 5424 の
   syslog メッセージを UDP / TCP で送信。送信バイト数を返し、失敗時は `0` を返す。
-- **`syslog_Build ( message {; severity ; facility ; options} )`** — 送信せずに RFC 5424
+- **`zoo_syslog_Build ( message {; severity ; facility ; options} )`** — 送信せずに RFC 5424
   フレーム文字列を組み立てて返す（デバッグ・エンコーディング確認用）。
-- **`syslog_Version`** — `ZooSyslogger 1.0.0` を返す。
-- **`syslog_LastError`** / **`syslog_LastErrorDetail`** — 直近の `syslog_Send` /
-  `syslog_Build` の状態を返すコンパニオン関数（BaseElements の `BE_LastError` 方式）。
+- **`zoo_syslog_Version`** — `Zoo-Syslogger 1.0.0` を返す。
+- **`zoo_syslog_LastError`** / **`zoo_syslog_LastErrorDetail`** — 直近の `zoo_syslog_Send` /
+  `zoo_syslog_Build` の状態を返すコンパニオン関数（BaseElements の `BE_LastError` 方式）。
   プラグイン関数は `Get(LastError)` でエラーを返せないため。
 - **日本語が文字化けしない:** メッセージ本文を先頭 BOM 付き UTF-8 で送出（RFC 5424 §6.4）。
   RFC 5424 の HEADER フィールドは ASCII に正規化。

@@ -8,13 +8,13 @@ First release.
 
 ### Added
 
-- **`syslog_Send ( host ; message {; severity ; facility ; options} )`** — sends an
+- **`zoo_syslog_Send ( host ; message {; severity ; facility ; options} )`** — sends an
   RFC 5424 syslog message over UDP or TCP. Returns the number of bytes sent, or `0` on failure.
-- **`syslog_Build ( message {; severity ; facility ; options} )`** — builds and returns
+- **`zoo_syslog_Build ( message {; severity ; facility ; options} )`** — builds and returns
   the exact RFC 5424 frame as text without sending (for debugging / encoding checks).
-- **`syslog_Version`** — returns `ZooSyslogger 1.0.0`.
-- **`syslog_LastError`** / **`syslog_LastErrorDetail`** — companion functions that report
-  the status of the last `syslog_Send` / `syslog_Build` (BaseElements `BE_LastError`
+- **`zoo_syslog_Version`** — returns `Zoo-Syslogger 1.0.0`.
+- **`zoo_syslog_LastError`** / **`zoo_syslog_LastErrorDetail`** — companion functions that report
+  the status of the last `zoo_syslog_Send` / `zoo_syslog_Build` (BaseElements `BE_LastError`
   convention), since a plug-in function cannot report through `Get(LastError)`.
 - **No mojibake for Japanese:** the message body is emitted as UTF-8 with a leading BOM
   (RFC 5424 §6.4). RFC 5424 HEADER fields are ASCII-normalized.

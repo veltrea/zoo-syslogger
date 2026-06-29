@@ -1,5 +1,5 @@
 //
-//  ZooSyslogger.cpp — FileMaker glue for the ZooSyslogger syslog plug-in.
+//  ZooSyslogger.cpp — FileMaker glue for the Zoo-Syslogger syslog plug-in.
 //
 //  Deliberately thin: pull the arguments out as UTF-8, hand them to the pure
 //  layers (Options / SyslogMessage / SyslogSender), and write the result back.
@@ -8,20 +8,20 @@
 //  text into the socket, so the Windows CP932 "dame-moji" round-trip problem
 //  never arises (SPEC §4.1).
 //
-//  Functions (registered with the syslog_ prefix; SPEC §7):
-//    syslog_Send            ( host ; message { ; severity ; facility ; options } ) -> number
-//    syslog_Build           ( message { ; severity ; facility ; options } )        -> text
-//    syslog_Version                                                                -> text
-//    syslog_LastError                                                              -> number
-//    syslog_LastErrorDetail                                                        -> text
+//  Functions (registered with the zoo_syslog_ prefix; SPEC §7):
+//    zoo_syslog_Send            ( host ; message { ; severity ; facility ; options } ) -> number
+//    zoo_syslog_Build           ( message { ; severity ; facility ; options } )        -> text
+//    zoo_syslog_Version                                                                -> text
+//    zoo_syslog_LastError                                                              -> number
+//    zoo_syslog_LastErrorDetail                                                        -> text
 //
 //  Error model (SPEC §8) — verified empirically on FileMaker Pro 19.6: a plug-in
 //  EXTERNAL FUNCTION cannot surface errors through Get(LastError) /
 //  Get(LastExternalErrorDetail). Returning kPluginErrResult only makes the calc
 //  evaluate to "?"; Get(LastError) stays 0 (that channel is for plug-in SCRIPT
-//  STEPS, not functions). So we use the BaseElements convention: syslog_Send
+//  STEPS, not functions). So we use the BaseElements convention: zoo_syslog_Send
 //  returns the bytes sent on success (0 on failure), and the most recent status
-//  is read back via the companion syslog_LastError / syslog_LastErrorDetail.
+//  is read back via the companion zoo_syslog_LastError / zoo_syslog_LastErrorDetail.
 //
 //  Attribution: the plug-in scaffolding (entry point FMExternCallProc, the
 //  whichCall dispatch, function registration and GetString handling) is based on
@@ -53,7 +53,7 @@
 // ============================================================================
 
 static const char* const kPluginID   = ZOO_PLUGIN_ID;     // "Zsys"
-static const char* const kPluginName = ZOO_PRODUCT;        // "ZooSyslogger"
+static const char* const kPluginName = ZOO_PRODUCT;        // "Zoo-Syslogger"
 
 // Options string tail (ID 4 chars + these 7 = 11). Per SPEC §9:
 //   idx5='1' (fixed)
@@ -83,7 +83,7 @@ enum {
 };
 
 // ----------------------------------------------------------------------------
-//  Last-error state (BaseElements-style companion: syslog_LastError / _Detail).
+//  Last-error state (BaseElements-style companion: zoo_syslog_LastError / _Detail).
 //  An external function's error cannot reach Get(LastError) for callers, so we
 //  stash the most recent send's status here and expose it via two functions.
 //  Mutex-guarded so a future FileMaker Server build stays correct (SPEC §9).
@@ -164,8 +164,8 @@ static const char* SendErrorMsg ( zsys::SendError e )
 }
 
 // Record a failure (code 1..8 + "code message[: detail]") and return 0 as the
-// function value. syslog_Send returns 0 bytes on failure; callers inspect
-// syslog_LastError / syslog_LastErrorDetail.
+// function value. zoo_syslog_Send returns 0 bytes on failure; callers inspect
+// zoo_syslog_LastError / zoo_syslog_LastErrorDetail.
 static fmx::errcode Fail ( int code, const std::string& msg, fmx::Data& result )
 {
     SetLastError ( code, std::to_string ( code ) + " " + msg );
@@ -217,7 +217,7 @@ static FMX_PROC(fmx::errcode) Do_Build ( short, const fmx::ExprEnv&,
                                          const fmx::DataVect& parms, fmx::Data& result )
 {
     // minArgs = 1, so parms always carries the message; inherit its locale.
-    // syslog_Build returns text, so on error it returns empty text and records
+    // zoo_syslog_Build returns text, so on error it returns empty text and records
     // the reason in the companion last-error state.
     const fmx::Locale& loc = parms.At ( 0 ).GetLocale ();
     auto buildFail = [&] ( int code, const std::string& msg ) -> fmx::errcode {
@@ -295,21 +295,21 @@ struct FnDef {
 };
 
 static const FnDef kFns[] = {
-    { kFnSend,    "syslog_Send",
-      "syslog_Send ( host ; message ; severity ; facility ; options )",
-      "RFC 5424 syslog メッセージを UDP/TCP で送信。成功=送信バイト数、失敗=0。詳細は syslog_LastError / syslog_LastErrorDetail", 2, 5, Do_Send },
-    { kFnBuild,   "syslog_Build",
-      "syslog_Build ( message ; severity ; facility ; options )",
+    { kFnSend,    "zoo_syslog_Send",
+      "zoo_syslog_Send ( host ; message ; severity ; facility ; options )",
+      "RFC 5424 syslog メッセージを UDP/TCP で送信。成功=送信バイト数、失敗=0。詳細は zoo_syslog_LastError / zoo_syslog_LastErrorDetail", 2, 5, Do_Send },
+    { kFnBuild,   "zoo_syslog_Build",
+      "zoo_syslog_Build ( message ; severity ; facility ; options )",
       "送信せずに RFC 5424 フレーム文字列を組み立てて返す(エンコード確認用)。エラー時は空文字", 1, 4, Do_Build },
-    { kFnVersion, "syslog_Version",
-      "syslog_Version",
-      "プラグインのバージョン文字列を返す(例: ZooSyslogger 1.0.0)", 0, 0, Do_Version },
-    { kFnLastError, "syslog_LastError",
-      "syslog_LastError",
-      "直近の syslog_Send / syslog_Build の数値エラーコードを返す(0=成功、1-8=エラー)", 0, 0, Do_LastError },
-    { kFnLastErrorDetail, "syslog_LastErrorDetail",
-      "syslog_LastErrorDetail",
-      "直近の syslog_Send / syslog_Build のエラー詳細文字列を返す(成功時は空)", 0, 0, Do_LastErrorDetail },
+    { kFnVersion, "zoo_syslog_Version",
+      "zoo_syslog_Version",
+      "プラグインのバージョン文字列を返す(例: Zoo-Syslogger 1.0.0)", 0, 0, Do_Version },
+    { kFnLastError, "zoo_syslog_LastError",
+      "zoo_syslog_LastError",
+      "直近の zoo_syslog_Send / zoo_syslog_Build の数値エラーコードを返す(0=成功、1-8=エラー)", 0, 0, Do_LastError },
+    { kFnLastErrorDetail, "zoo_syslog_LastErrorDetail",
+      "zoo_syslog_LastErrorDetail",
+      "直近の zoo_syslog_Send / zoo_syslog_Build のエラー詳細文字列を返す(成功時は空)", 0, 0, Do_LastErrorDetail },
 };
 
 static fmx::errcode RegisterOne ( fmx::int16 version, const fmx::QuadChar& id, const FnDef& f )
